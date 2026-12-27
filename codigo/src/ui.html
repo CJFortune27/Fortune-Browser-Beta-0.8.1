@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#1f1a24;--surface:#2b2432;--surface2:#352c3d;--text:#f2ecf4;--muted:#b4a8ba;--line:#463a50;--accent:#a83250;--accent2:#d4a65e;--good:#74c69d;--danger:#e08b8b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px "Segoe UI",sans-serif;user-select:none;overflow:hidden}
+body[data-theme="midnight"]{--bg:#151922;--surface:#202735;--surface2:#293345;--text:#edf2f8;--muted:#aab7c8;--line:#364355;--accent:#5878b8;--accent2:#87b7df}
+body[data-theme="ocean"]{--bg:#14242a;--surface:#1d333b;--surface2:#28434c;--text:#eaf5f5;--muted:#a8c0c5;--line:#34515b;--accent:#2f8790;--accent2:#82c8bd}
+body[data-theme="light"]{color-scheme:light;--bg:#f2f3f6;--surface:#fff;--surface2:#e8eaf0;--text:#20232b;--muted:#626b79;--line:#d5d9e1;--accent:#8d3450;--accent2:#9a7032;--good:#27845a;--danger:#b54c4c}
+button,input,select{font:inherit;color:inherit;background:var(--surface2);border:1px solid transparent;border-radius:7px;min-height:29px;padding:0 9px;outline:none}
+button{cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{background:var(--accent);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{border-color:var(--accent2)}
+#topline{height:36px;display:flex;align-items:center;gap:5px;padding:4px 8px 2px;overflow:hidden}
+#tablist{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden}
+.tab{display:flex;align-items:center;gap:4px;max-width:210px;min-width:72px;height:29px;padding:2px 4px 2px 9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;flex:0 1 auto}
+.tab.active{background:var(--surface2);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.tab-title{background:transparent!important;border:0!important;min-width:0;max-width:170px;height:24px;padding:0 2px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tab-close{width:21px;min-width:21px;height:21px;min-height:21px;padding:0;border-radius:6px;background:transparent;color:var(--muted);font-size:15px;line-height:18px;display:inline-flex;align-items:center;justify-content:center}
+.tab-close:hover{background:var(--danger);color:white;border-color:var(--danger)}
+.icon-button{width:30px;min-width:30px;padding:0;font-size:15px;display:inline-flex;justify-content:center;align-items:center}
+#navline{height:38px;display:flex;align-items:center;gap:5px;padding:3px 8px 6px}
+#address{height:31px;flex:1;min-width:80px;padding:0 12px;background:var(--surface);border-color:var(--line);border-radius:9px}
+#address::placeholder{color:var(--muted)}
+#lock{color:var(--good);padding:0 3px;font-size:13px}
+#shieldButton{border-color:var(--line);min-width:77px}
+#shieldButton.enabled{background:var(--surface2)}
+#shieldButton.disabled{color:var(--danger)}
+#panel-wrap{padding:0 8px 8px;height:226px}
+.panel{height:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;overflow:auto;box-shadow:0 5px 16px rgba(0,0,0,.14)}
+.panel.hidden{display:none}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.panel-title{font-size:14px;font-weight:650}
+.subtle{color:var(--muted);font-size:11px}
+.close-panel{width:26px;min-width:26px;height:25px;min-height:25px;padding:0;border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.stat strong{display:block;font-size:19px;line-height:23px;font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;color:var(--muted)}
+.shield-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 9px}
+.primary{background:var(--accent);border-color:var(--accent)}
+.secondary{background:var(--surface2);border-color:var(--line)}
+.status{font-size:11px;color:var(--good)}
+.status.off{color:var(--danger)}
+.list-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0 8px}
+.list-pill{font-size:10px;color:var(--muted);padding:3px 7px;border-radius:20px;border:1px solid var(--line);background:var(--surface2)}
+.activity-title{font-size:11px;font-weight:650;margin:7px 0 5px}
+#activity{display:flex;flex-direction:column;gap:4px;max-height:76px;overflow:auto}
+.activity-row{display:flex;gap:8px;align-items:center;min-width:0;padding:4px 7px;border-radius:6px;background:var(--surface2);font-size:10px}
+.activity-kind{color:var(--accent2);min-width:78px;text-transform:uppercase;font-size:9px}
+.activity-url{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.settings-grid{display:grid;grid-template-columns:170px minmax(180px,1fr);gap:10px 12px;align-items:center;max-width:560px}
+.settings-grid label{font-size:12px;color:var(--muted)}
+.settings-grid select{width:100%;height:33px}
+.find-input{height:30px;min-width:180px;flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:0 10px}
+.settings-note{font-size:10px;color:var(--muted);margin-top:11px}
+.panel-actions{display:flex;gap:6px;align-items:center;margin:2px 0 8px;flex-wrap:wrap}
+.entry-list{display:flex;flex-direction:column;gap:5px;max-height:142px;overflow:auto}
+.entry-row{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;background:var(--surface2);border:1px solid var(--line);border-radius:7px}
+.entry-main{flex:1;min-width:0}
+.entry-name{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-meta{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.entry-status{font-size:9px;color:var(--good);white-space:nowrap}
+.entry-status.failed{color:var(--danger)}
+.progress-track{height:3px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:5px}
+.progress-fill{height:100%;width:0;background:var(--accent);border-radius:8px}
+.entry-actions{display:flex;gap:4px;flex-shrink:0}
+.entry-actions button{min-height:24px;padding:0 7px;font-size:10px}
+.empty-state{font-size:11px;color:var(--muted);padding:10px 4px}
+@media(max-width:600px){.tab{max-width:145px}.tab-title{max-width:105px}.settings-grid{grid-template-columns:125px minmax(130px,1fr)}}
+.busy::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+body.loading::before{content:"";position:fixed;z-index:1000;top:0;left:0;right:0;height:2px;background:var(--line);opacity:.85}
+body.loading::after{content:"";position:fixed;z-index:1001;top:0;left:0;height:2px;width:18%;border-radius:0 2px 2px 0;background:var(--accent2);box-shadow:0 0 5px color-mix(in srgb,var(--accent2) 32%,transparent);animation:nav-sweep 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes nav-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(660%)}}
+@media(prefers-reduced-motion:reduce){.busy::before{animation:none}body.loading::after{animation:none;width:100%;opacity:.55}}
+</style>
+</head>
+<body data-theme="wine">
+  <div id="topline">
+    <div id="tablist"></div>
+    <button class="icon-button" onclick="s('new')" title="Nueva pestaña">＋</button>
+    <button class="icon-button" onclick="s('bookmark-add')" title="Guardar marcador">★</button>
+    <button class="icon-button" onclick="s('panel bookmarks')" title="Marcadores">▣</button>
+    <button class="icon-button" onclick="s('panel history')" title="Historial">◷</button>
+    <button class="icon-button" onclick="s('panel find')" title="Buscar en la página (Ctrl+F)">⌕</button>
+    <button class="icon-button" onclick="s('print')" title="Imprimir página">⎙</button>
+    <button class="icon-button" onclick="s('panel settings')" title="Ajustes">⚙</button>
+  </div>
+  <div id="navline">
+    <button class="icon-button" onclick="s('back')" title="Atrás">←</button>
+    <button class="icon-button" onclick="s('fwd')" title="Adelante">→</button>
+    <button class="icon-button" onclick="s('reload')" title="Recargar">⟳</button>
+    <button class="icon-button" onclick="s('stop')" title="Detener carga">■</button>
+    <button class="icon-button" onclick="s('home')" title="Página de inicio">⌂</button>
+    <span id="lock">●</span>
+    <input id="address" placeholder="Buscar o escribir dirección" autocomplete="off" spellcheck="false">
+    <button class="icon-button" onclick="s('panel downloads')" title="Gestor de descargas">⬇</button>
+    <button class="icon-button" onclick="waToggle()" title="WhatsApp"><svg width="17" height="17" fill="#25D366" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span id="waBadge"></span></button>
+    <button id="shieldButton" onclick="s('panel shield')" title="Ver actividad del bloqueador">🛡 <span id="shieldMini">0</span></button>
+  </div>
+  <div id="panel-wrap">
+    <section id="findPanel" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">Buscar en esta página</div>
+        <button class="close-panel" onclick="s('find-clear');s('panel')" title="Cerrar búsqueda">×</button>
+      </div>
+      <div class="panel-actions">
+        <input id="findInput" class="find-input" placeholder="Texto que quieres encontrar" autocomplete="off">
+        <button class="secondary" onclick="runFind()">Buscar</button>
+        <button class="secondary" onclick="s('find-prev')" title="Coincidencia anterior">↑</button>
+        <button class="secondary" onclick="s('find-next')" title="Coincidencia siguiente">↓</button>
+      </div>
+      <div class="settings-note">Pulsa Enter para buscar y Shift + Enter para volver a la coincidencia anterior.</div>
+    </section>
+    <section id="shieldPanel" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-title">Protección de Fortune</div><div id="shieldHost" class="subtle">Actividad de esta página</div></div>
+        <button class="close-panel" onclick="s('panel')" title="Cerrar">×</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="blockedCount">0</strong><span>Bloqueados en esta página</span></div>
+        <div class="stat"><strong id="evaluatedCount">0</strong><span>Solicitudes evaluadas</span></div>
+        <div class="stat"><strong id="totalBlockedCount">0</strong><span>Bloqueados en esta sesión</span></div>
+      </div>
+      <div class="shield-tools">
+        <button id="shieldToggle" class="primary" onclick="s('shield-toggle')">Desactivar protección</button>
+        <button id="siteToggle" class="secondary" onclick="s('site-toggle')">Desactivar en este sitio</button>
+        <span id="shieldStatus" class="status">Protección activa</span>
+      </div>
+      <div class="list-line" id="filterLists"></div>
+      <div class="activity-title">Actividad reciente · recursos bloqueados</div>
+      <div id="activity"><div class="subtle">Todavía no hay recursos bloqueados en esta navegación.</div></div>
+    </section>
+    <section id="settingsPanel" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-title">Ajustes básicos</div><div class="subtle">Personaliza Fortune Browser</div></div>
+        <button class="close-panel" onclick="s('panel')" title="Cerrar">×</button>
+      </div>
+      <div class="settings-grid">
+        <label for="searchEngine">Buscador predeterminado</label>
+        <select id="searchEngine" onchange="s('setting search '+this.value)">
+          <option value="google">Google</option>
+          <option value="bing">Microsoft Bing</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="startpage">Startpage</option>
+          <option value="ecosia">Ecosia</option>
+          <option value="brave">Brave Search</option>
+        </select>
+        <label for="themeSelect">Color de la interfaz</label>
+        <select id="themeSelect" onchange="s('setting theme '+this.value)">
+          <option value="wine">Vino / Fortune</option>
+          <option value="midnight">Medianoche</option>
+          <option value="ocean">Océano</option>
+          <option value="light">Claro</option>
+        </select>
+      </div>
+      <div class="panel-actions" style="margin-top:12px">
+        <input id="wallpaperPicker" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="secondary" onclick="document.getElementById('wallpaperPicker').click()">Elegir fondo de nueva pestaña</button>
+        <button class="secondary" onclick="s('wallpaper-reset')">Restablecer fondo</button>
+        <span id="wallpaperState" class="subtle">Fondo predeterminado</span>
+      </div>
+      <div class="panel-actions">
+        <input id="iconPicker" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="secondary" onclick="document.getElementById('iconPicker').click()">Cambiar icono</button>
+        <button class="secondary" onclick="s('icon-reset')">Restablecer icono</button>
+        <span id="iconState" class="subtle">Icono original</span>
+      </div>
+      <div class="panel-actions"><button class="secondary" onclick="if(confirm('Se borrarán cookies, caché y datos de sitios. Los marcadores y las descargas se conservarán. ¿Continuar?'))s('clear-data')">Borrar cookies y datos de navegación</button></div>
+      <div class="settings-note">El fondo se muestra en las nuevas pestañas. Se aceptan PNG, JPG y WebP de hasta 4 MB. El icono cambia la ventana y la barra de tareas; el icono incrustado dentro del archivo EXE solo cambia al recompilar. Los cambios se guardan automáticamente.</div>
+    </section>
+    <section id="downloadsPanel" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-title">Descargas</div><div class="subtle">Archivos guardados en la carpeta Descargas de Windows</div></div>
+        <button class="close-panel" onclick="s('panel')" title="Cerrar">×</button>
+      </div>
+      <div class="panel-actions">
+        <button class="secondary" onclick="s('download-folder')">Abrir carpeta</button>
+        <button class="secondary" onclick="s('download-clear')">Limpiar historial</button>
+        <span class="subtle">Las descargas continúan aunque cierres este panel.</span>
+      </div>
+      <div id="downloadList" class="entry-list"><div class="empty-state">Todavía no hay descargas.</div></div>
+    </section>
+    <section id="bookmarksPanel" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-title">Marcadores</div><div class="subtle">Tus páginas guardadas</div></div>
+        <button class="close-panel" onclick="s('panel')" title="Cerrar">×</button>
+      </div>
+      <div id="bookmarkList" class="entry-list"><div class="empty-state">Todavía no has guardado marcadores.</div></div>
+    </section>
+    <section id="historyPanel" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-title">Historial</div><div class="subtle">Páginas visitadas recientemente</div></div>
+        <button class="close-panel" onclick="s('panel')" title="Cerrar">×</button>
+      </div>
+      <div class="panel-actions"><button class="secondary" onclick="s('history-clear')">Borrar historial</button></div>
+      <div id="historyList" class="entry-list"><div class="empty-state">Todavía no hay páginas en el historial.</div></div>
+    </section>
+  </div>
+<script>
+const s=(command,args='')=>ipc.postMessage(args ? command+' '+args : command);
+const address=document.getElementById('address');
+const findInput=document.getElementById('findInput');
+address.addEventListener('keydown',e=>{if(e.key==='Enter'&&address.value.trim())s('go',address.value.trim())});
+address.addEventListener('focus',()=>address.select());
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!document.getElementById('findPanel').classList.contains('hidden')){e.preventDefault();s('find-clear');s('panel')}else{s('stop')}return}
+  if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();s('back');return}
+  if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();s('fwd');return}
+  if(e.key==='F5'){e.preventDefault();s('reload');return}
+  if(!(e.ctrlKey||e.metaKey))return;
+  const key=e.key.toLowerCase();
+  const commands={l:()=>{e.preventDefault();address.focus();address.select()},t:()=>{e.preventDefault();s('new')},d:()=>{e.preventDefault();s('bookmark-add')},j:()=>{e.preventDefault();s('panel downloads')},h:()=>{e.preventDefault();s('panel history')},p:()=>{e.preventDefault();s('print')},f:()=>{e.preventDefault();s('panel find')},r:()=>{e.preventDefault();s('reload')}};
+  if(key==='w'){e.preventDefault();s('close')}else if(commands[key])commands[key]();
+});
+function runFind(){if(findInput.value.trim())s('find',findInput.value.trim())}
+function chooseWallpaper(input){
+  const file=input.files&&input.files[0];
+  input.value='';
+  if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>4*1024*1024){
+    document.getElementById('wallpaperState').textContent='Formato no válido o imagen mayor de 4 MB';
+    return;
+  }
+  createImageBitmap(file).then(bitmap=>{
+    const scale=Math.min(1,1920/bitmap.width,1080/bitmap.height);
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d');
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close();
+    const compact=canvas.toDataURL('image/webp',0.82);
+    s('setting wallpaper '+compact);
+  }).catch(()=>{document.getElementById('wallpaperState').textContent='No se pudo procesar la imagen'});
+}
+function bytesToBase64(bytes){
+  let binary='';
+  for(let offset=0;offset<bytes.length;offset+=0x8000){
+    binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+  }
+  return btoa(binary);
+}
+async function chooseIcon(input){
+  const file=input.files&&input.files[0];
+  input.value='';
+  if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){
+    document.getElementById('iconState').textContent='Formato no válido o imagen mayor de 5 MB';
+    return;
+  }
+  try{
+    const bitmap=await createImageBitmap(file);
+    const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    context.clearRect(0,0,64,64);
+    const scale=Math.max(64/bitmap.width,64/bitmap.height);
+    const width=bitmap.width*scale,height=bitmap.height*scale;
+    context.drawImage(bitmap,(64-width)/2,(64-height)/2,width,height);
+    bitmap.close();
+    const rgba=context.getImageData(0,0,64,64).data;
+    s('setting icon '+bytesToBase64(rgba));
+  }catch(error){document.getElementById('iconState').textContent='No se pudo procesar la imagen'}
+}
+document.getElementById('wallpaperPicker').addEventListener('change',function(){chooseWallpaper(this)});
+document.getElementById('iconPicker').addEventListener('change',function(){chooseIcon(this)});
+findInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)s('find-prev');else runFind()}});
+function makeButton(text,fn,className){const el=document.createElement('button');el.textContent=text;el.className=className||'';el.onclick=fn;return el}
+function renderTabs(items,current){
+  const list=document.getElementById('tablist');
+  list.replaceChildren();
+  items.forEach((tab,index)=>{
+    const chip=document.createElement('div');chip.className='tab'+(index===current?' active':'');
+    const title=makeButton(tab.title||'Nueva pestaña',()=>s('tab',String(index)),'tab-title');if(busy.includes(tab.id))title.classList.add('busy');
+    title.title=tab.title||tab.url||'Nueva pestaña';
+    chip.appendChild(title);
+    if(items.length>1){
+      const close=makeButton('×',event=>{event.stopPropagation();s('close',String(tab.id))},'tab-close');
+      close.title='Cerrar pestaña';
+      chip.appendChild(close);
+    }
+    list.appendChild(chip);
+  });
+}
+function renderActivity(entries){
+  const box=document.getElementById('activity');box.replaceChildren();
+  if(!entries||entries.length===0){const empty=document.createElement('div');empty.className='subtle';empty.textContent='Todavía no hay recursos bloqueados en esta navegación.';box.appendChild(empty);return}
+  entries.forEach(entry=>{
+    const row=document.createElement('div');row.className='activity-row';
+    const kind=document.createElement('span');kind.className='activity-kind';kind.textContent=entry.kind||'other';
+    const url=document.createElement('span');url.className='activity-url';url.textContent=entry.url||'';url.title=entry.url||'';
+    row.append(kind,url);box.appendChild(row);
+  });
+}
+function renderSimpleEntries(targetId,entries,kind){
+  const box=document.getElementById(targetId);box.replaceChildren();
+  if(!entries||entries.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.textContent=kind==='bookmarks'?'Todavía no has guardado marcadores.':'Todavía no hay páginas en el historial.';box.appendChild(empty);return}
+  entries.forEach((entry,index)=>{
+    const row=document.createElement('div');row.className='entry-row';
+    const main=document.createElement('div');main.className='entry-main';
+    const name=document.createElement('div');name.className='entry-name';name.textContent=entry.title||entry.url||'Página';
+    const meta=document.createElement('div');meta.className='entry-meta';meta.textContent=entry.url||'';meta.title=entry.url||'';
+    main.append(name,meta);row.appendChild(main);
+    const actions=document.createElement('div');actions.className='entry-actions';
+    actions.appendChild(makeButton('Abrir',()=>s(kind==='bookmarks'?'bookmark-open':'history-open',String(index)),'secondary'));
+    if(kind==='bookmarks')actions.appendChild(makeButton('×',()=>s('bookmark-remove',String(index)),'secondary'));
+    row.appendChild(actions);box.appendChild(row);
+  });
+}
+function formatBytes(bytes){if(!Number.isFinite(bytes)||bytes<=0)return '0 B';const units=['B','KB','MB','GB','TB'];let value=bytes,index=0;while(value>=1024&&index<units.length-1){value/=1024;index++}return value.toFixed(index===0?0:1)+' '+units[index]}
+function renderDownloads(entries){
+  const box=document.getElementById('downloadList');box.replaceChildren();
+  if(!entries||entries.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Todavía no hay descargas.';box.appendChild(empty);return}
+  entries.forEach(entry=>{
+    const row=document.createElement('div');row.className='entry-row';
+    const main=document.createElement('div');main.className='entry-main';
+    const name=document.createElement('div');name.className='entry-name';name.textContent=entry.name||'Descarga';name.title=entry.name||'';
+    const meta=document.createElement('div');meta.className='entry-meta';
+    const received=Number(entry.received||0),total=Number(entry.total||0);
+    meta.textContent=((entry.status==='En curso'||entry.status==='Pausada')&&total>0?formatBytes(received)+' / '+formatBytes(total)+' · ':'')+(entry.url||entry.path||'');meta.title=entry.path||entry.url||'';
+    main.append(name,meta);
+    if(entry.status==='En curso'||entry.status==='Pausada'){const track=document.createElement('div');track.className='progress-track';const fill=document.createElement('div');fill.className='progress-fill';fill.style.width=Math.max(0,Math.min(100,Number(entry.percent||0)))+'%';track.appendChild(fill);main.appendChild(track)}
+    row.append(main);
+    const status=document.createElement('span');status.className='entry-status'+(entry.status==='Fallida'||entry.status==='Interrumpida'||entry.status==='Cancelada'?' failed':'');status.textContent=(entry.status==='En curso'||entry.status==='Pausada')&&total>0?String(entry.percent||0)+'% · '+entry.status:(entry.status||'');row.append(status);
+    const actions=document.createElement('div');actions.className='entry-actions';
+    if(entry.status==='En curso'){
+      actions.appendChild(makeButton('Pausar',()=>s('download-pause',String(entry.id)),'secondary'));
+      actions.appendChild(makeButton('Cancelar',()=>s('download-cancel',String(entry.id)),'secondary'));
+    }else if(entry.status==='Pausada'){
+      actions.appendChild(makeButton('Reanudar',()=>s('download-resume',String(entry.id)),'secondary'));
+      actions.appendChild(makeButton('Cancelar',()=>s('download-cancel',String(entry.id)),'secondary'));
+    }else if(entry.status==='Completada'){
+      actions.appendChild(makeButton('Abrir',()=>s('download-open',String(entry.id)),'secondary'));
+      actions.appendChild(makeButton('Ubicar',()=>s('download-reveal',String(entry.id)),'secondary'));
+    }else if(entry.status==='Fallida'||entry.status==='Interrumpida'){
+      actions.appendChild(makeButton('Ubicar',()=>s('download-reveal',String(entry.id)),'secondary'));
+    }
+    row.append(actions);box.append(row);
+  });
+}
+let busy=[];
+let waLoaded=false;
+function waToggle(){s('panel wa');globalThis.Notification?.requestPermission();waStart()}
+setTimeout(()=>{if(localStorage.waLinked)waStart()},1500);
+async function waStart(){if(waLoaded)return;waLoaded=true;
+  try{globalThis.__wasm=new Uint8Array(await(await fetch('/wa.wasm')).arrayBuffer());await import('/wa.js')}
+  catch(e){waLoaded=false;document.getElementById('waStatus').textContent='Error: '+e.message}}
+function render(data){
+  document.getElementById('wa').hidden=data.panel!=='wa';
+  busy=data.loading||[];document.body.classList.toggle('loading',busy.includes(data.tabs[data.current]?.id));
+  document.body.dataset.theme=data.theme||'wine';
+  renderTabs(data.tabs||[],data.current||0);
+  if(document.activeElement!==address)address.value=data.url==='fortune://newtab'?'':(data.url||'');
+  const lock=document.getElementById('lock');
+  lock.textContent=(data.url||'').startsWith('https:')?'🔒':'●';
+  lock.style.color=(data.url||'').startsWith('https:')?'var(--good)':'var(--muted)';
+
+  const shield=data.shield||{};
+  const active=!!shield.on;
+  const shieldButton=document.getElementById('shieldButton');
+  shieldButton.className=active?'enabled':'disabled';
+  document.getElementById('shieldMini').textContent=active?String(shield.blocked||0):'off';
+  document.getElementById('blockedCount').textContent=String(shield.blocked||0);
+  document.getElementById('evaluatedCount').textContent=String(shield.evaluated||0);
+  document.getElementById('totalBlockedCount').textContent=String(shield.totalBlocked||0);
+  document.getElementById('shieldHost').textContent=shield.host||'Página actual';
+  document.getElementById('shieldToggle').textContent=active?'Desactivar protección':'Activar protección';
+  document.getElementById('shieldStatus').textContent=!active?'Protección desactivada':(shield.exception?'Pausada para este sitio':'Protección activa');
+  document.getElementById('shieldStatus').className=(active&&!shield.exception)?'status':'status off';
+  document.getElementById('siteToggle').textContent=shield.exception?'Activar protección en este sitio':'Desactivar en este sitio';
+  const lists=document.getElementById('filterLists');lists.replaceChildren();
+  (shield.lists||[]).forEach(name=>{const pill=document.createElement('span');pill.className='list-pill';pill.textContent='✓ '+name;lists.appendChild(pill)});
+  if(!shield.lists||shield.lists.length===0){const pill=document.createElement('span');pill.className='list-pill';pill.textContent='No se encontraron listas locales';lists.appendChild(pill)}
+  renderActivity(shield.recent||[]);
+
+  document.getElementById('searchEngine').value=data.search||'google';
+  document.getElementById('themeSelect').value=data.theme||'wine';
+  document.getElementById('wallpaperState').textContent=data.wallpaperSet?'Fondo personalizado activo':'Fondo predeterminado';
+  document.getElementById('iconState').textContent=data.customIcon?'Icono personalizado activo':'Icono original';
+  document.getElementById('findPanel').classList.toggle('hidden',data.panel!=='find');
+  document.getElementById('shieldPanel').classList.toggle('hidden',data.panel!=='shield');
+  document.getElementById('settingsPanel').classList.toggle('hidden',data.panel!=='settings');
+  document.getElementById('downloadsPanel').classList.toggle('hidden',data.panel!=='downloads');
+  document.getElementById('bookmarksPanel').classList.toggle('hidden',data.panel!=='bookmarks');
+  document.getElementById('historyPanel').classList.toggle('hidden',data.panel!=='history');
+  renderDownloads(data.downloads||[]);
+  renderSimpleEntries('bookmarkList',data.bookmarks||[],'bookmarks');
+  renderSimpleEntries('historyList',data.history||[],'history');
+  if(data.panel==='find'&&document.activeElement!==findInput)findInput.focus();
+}
+s('ready');
+</script>
+<aside id="wa" hidden><div id="waBox"><header><button id="waBack" title="Volver a conversaciones">‹</button><b id="waName">WhatsApp</b><small id="waStatus">Cargando…</small><button id="waRelink" title="Volver a vincular">⟳</button><button onclick="s('panel')" title="Cerrar">×</button></header>
+<img id="waQr" alt="Código QR"><input id="waFind" placeholder="Buscar chat o contacto"><div id="waChats"></div><div id="waLog"></div><footer><button id="waClip" title="Adjuntar">📎</button><input id="waSend" placeholder="Escribe un mensaje"><button id="waMic" title="Grabar audio">🎤</button><input id="waFile" type="file" hidden></footer></div></aside>
+<style>
+#wa{position:fixed;left:0;top:78px;bottom:0;width:clamp(320px,38vw,460px);max-width:100vw;box-sizing:border-box;background:var(--surface);border-right:1px solid var(--line);z-index:50;color:var(--text)}
+#wa[hidden]{display:none}
+#waBox{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
+#waBox header{display:flex;flex:none;min-height:48px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+#waBox header b{font-size:13px;font-weight:650;white-space:nowrap}
+#waStatus{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+#waBack{display:none;width:27px;min-width:27px;height:27px;min-height:27px;padding:0;font-size:20px;line-height:1;border-radius:7px}
+#waRelink,#waBox header button:last-child{width:27px;min-width:27px;height:27px;min-height:27px;padding:0;font-size:15px}
+#waQr{display:none;width:min(260px,78%,42vh);max-height:42vh;object-fit:contain;flex:none;margin:auto;padding:8px;background:#fff;border-radius:8px;image-rendering:pixelated}
+#waBox.qr-mode #waQr{display:block}
+#waBox.qr-mode #waFind,#waBox.qr-mode #waChats,#waBox.qr-mode #waLog,#waBox.qr-mode footer{display:none!important}
+#waFind{display:block;flex:none;width:calc(100% - 20px);height:34px;min-height:34px;margin:9px 10px;padding:0 12px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;font-size:12px}
+#waChats{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 5px 8px}
+#waChats button{display:flex;gap:10px;align-items:center;width:100%;height:auto;min-height:56px;padding:7px 8px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:7px;text-align:left}
+#waChats button:hover{background:var(--surface2);border-color:var(--line)}
+#waChats span{flex:1;min-width:0}
+#waChats b,#waChats span small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#waChats b{font-size:12px;font-weight:600}
+#waChats span small{font-size:10px;color:var(--muted);margin-top:3px}
+#waChats button>small{font-size:9px;color:var(--muted);align-self:flex-start;padding-top:3px;white-space:nowrap}
+#waChats i{flex:none;width:37px;height:37px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600;overflow:hidden}
+#waChats i img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#waChats em,#waBadge:not(:empty){background:#25a76a;color:#fff;border-radius:9px;padding:1px 6px;font:600 10px "Segoe UI",sans-serif;white-space:nowrap}
+#waLog{display:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;flex-direction:column;gap:7px;padding:12px;background:var(--bg)}
+#waBox.chatting #waBack{display:inline-flex;align-items:center;justify-content:center}
+#waBox.chatting #waFind,#waBox.chatting #waChats{display:none}
+#waBox.chatting #waLog{display:flex}
+#waLog p{margin:0;max-width:84%;align-self:flex-start;background:var(--surface2);border:1px solid var(--line);padding:7px 10px;border-radius:11px 11px 11px 3px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:12px;line-height:1.4}
+#waLog p.me{align-self:flex-end;background:#174f43;border-color:#246754;color:#f5fffb;border-radius:11px 11px 3px 11px}
+#waLog small{display:block;text-align:right;margin-top:4px;opacity:.65;font-size:9px}
+#waLog small.read{color:#75c8f2;opacity:1}
+#waLog img,#waLog video{display:block;max-width:100%;max-height:250px;border-radius:7px}
+#waLog audio{display:block;width:min(240px,68vw)}
+#waLog button{font-size:11px}
+#waLog .wa-empty{margin:auto;max-width:250px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5;background:transparent;border:0;user-select:none}
+#waBox footer{display:none;flex:none;min-height:58px;gap:6px;align-items:center;padding:8px 9px;border-top:1px solid var(--line);background:var(--surface)}
+#waBox.chatting footer{display:flex}
+#waBox footer button{flex:none;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:9px;background:var(--surface2);border:1px solid var(--line)}
+#waSend{display:block;flex:1;min-width:0;width:0;height:36px;min-height:36px;margin:0;padding:0 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;font-size:12px}
+#waFile{display:none}
+#waBox:not(.chatting):not(.qr-mode) #waFind,#waBox:not(.chatting):not(.qr-mode) #waChats{display:block}
+#wa:not([hidden]) #waBox{animation:wa-panel-in .14s ease-out}
+@keyframes wa-panel-in{from{opacity:.82;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:520px){#wa{width:100vw}#waBox footer{padding-left:7px;padding-right:7px}}
+@media(prefers-reduced-motion:reduce){#wa:not([hidden]) #waBox{animation:none}}
+</style>
+</body>
+</html>

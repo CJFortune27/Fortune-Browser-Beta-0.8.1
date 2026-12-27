@@ -1,0 +1,38 @@
+FORTUNE BROWSER 0.8.2 — CORRECCIONES DE WHATSAPP Y UI
+
+Cambios realizados
+- La integración pasa del callback genérico a callbacks de lotes compatibles con
+  @oxidezap/whatsapp-rust-bridge 0.28.3: onMessageBatch y onHistorySyncBatch.
+- Se decodifican los lotes binarios de mensajes y los lotes protobuf del historial.
+- Se procesa la información disponible de contactos, nombres y equivalencias PN JID/LID.
+- Se corrige el pie de chat que podía permanecer oculto por especificidad CSS.
+- Se reorganiza el panel para mantener el compositor abajo y el historial desplazable.
+- Se refinan estados vacíos, avatares, burbujas, espaciado y transiciones ligeras.
+- Se mejora la indicación de carga del navegador usando una animación indeterminada,
+  sin fingir un porcentaje de progreso.
+- Se añaden pruebas unitarias locales para el decodificador de mensajes.
+
+Validación realizada
+- 3 pruebas locales del decodificador: aprobadas.
+- node --check codigo/web/wa.js: aprobado.
+- node --check wa/wa.js: aprobado.
+- Validación JSON de codigo/web/package.json: aprobada.
+
+Limitaciones
+- No se pudo compilar el ejecutable en este entorno porque no está instalado Rust/Cargo
+  ni la toolchain de Windows/MSVC.
+- No se pudo vincular una cuenta real de WhatsApp para una prueba de extremo a extremo.
+- El EXE original 0.8.1 no se incluye en este paquete para evitar confundirlo con una
+  compilación nueva. El HTML/CSS está integrado en el EXE durante la compilación.
+
+Para generar el EXE actualizado en Windows
+1. Instala Rust stable, las herramientas C++ MSVC y Windows SDK.
+2. Extrae este ZIP en una carpeta.
+3. Ejecuta build-release.bat desde la raíz.
+4. El nuevo FortuneBrowser.exe se generará en la raíz. Mantén a su lado WebView2Loader.dll,
+   la carpeta wa y la carpeta lists.
+
+Para regenerar el bundle si editas codigo/web/wa.js
+- Abre una terminal en codigo/web.
+- Ejecuta npm install, npm test y npm run build.
+- Después ejecuta build-release.bat desde la raíz para incorporar el ui.html modificado.

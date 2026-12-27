@@ -1,0 +1,158 @@
+FORTUNE BROWSER 0.8.2 - PAQUETE DE CODIGO ACTUALIZADO
+Windows 10/11 de 64 bits
+
+Este paquete contiene el codigo fuente actualizado. Incluye una ventana de escritorio
+nativa con barra de titulo de Windows, controles de ventana y navegacion por pestanas.
+No se crean procesos o motores independientes para implementar las funciones basicas.
+
+FUNCIONES INCLUIDAS
+- Ventana principal nativa de escritorio; utiliza la decoracion estandar de Windows
+  (minimizar, maximizar/restaurar y cerrar).
+- Navegacion atras, adelante, recargar, detener carga y pagina de inicio.
+- Barra de direcciones que acepta URL o terminos de busqueda.
+- Buscador predeterminado configurable: Google, Bing, DuckDuckGo, Startpage, Ecosia
+  o Brave Search. Google es la seleccion inicial.
+- Pestañas con boton X independiente por pestana y proteccion para no cerrar la ultima.
+- Los enlaces que solicitan abrir una ventana nueva se abren como una pestana nueva,
+  evitando crear otro proceso de navegador.
+- Busqueda de texto dentro de la pagina con anterior/siguiente y Ctrl+F.
+- Gestor de descargas integrado: lista archivos, estado, progreso cuando WebView2 lo
+  informa, pausar, reanudar, cancelar, abrir archivo, ubicarlo en el Explorador,
+  abrir carpeta y limpiar historial.
+- Descargas guardadas en la carpeta Descargas del usuario de Windows.
+- El historial de descargas persiste entre sesiones; las descargas que estaban activas
+  al cerrar el navegador se muestran como interrumpidas al volver a abrirlo.
+- Marcadores persistentes: guardar pagina actual, abrir marcador y eliminarlo.
+- Historial de navegacion persistente con opcion de borrado.
+- Impresion de la pagina actual.
+- Borrado de cookies, cache y datos de sitios desde Ajustes.
+- Panel de Proteccion con estadisticas por pagina, actividad reciente y listas detectadas.
+- Activacion/desactivacion global del bloqueador y excepcion persistente por sitio.
+- EasyList y EasyPrivacy se cargan con reglas de red y reglas cosmeticas.
+- Fetch y XHR se clasifican con el tipo estandar xmlhttprequest.
+- Ajustes de color: Fortune Wine, Midnight, Ocean y Light.
+- Página de nueva pestaña propia, ligera y local, con cuadro de búsqueda que usa el
+  proveedor seleccionado por el usuario.
+- Fondo de nueva pestaña personalizable con imágenes PNG, JPG o WebP de hasta 4 MB.
+  La imagen se reduce a un máximo de 1920x1080 y se convierte a WebP antes de guardarse.
+- Icono personalizable desde Ajustes: acepta PNG, JPG o WebP y genera un icono RGBA de
+  64x64 para la ventana y la barra de tareas de Windows.
+- Restablecimiento independiente del fondo y del icono.
+- Zoom de pagina por los atajos y gestos admitidos por WebView2.
+- Atajos del panel de interfaz: Ctrl+L (direccion), Ctrl+T (pestana), Ctrl+D (marcador),
+  Ctrl+J (descargas), Ctrl+H (historial), Ctrl+F (buscar en pagina), Ctrl+P (imprimir),
+  Ctrl+R (recargar), Alt+Flecha izquierda/derecha (atras/adelante), Escape (detener o
+  cerrar busqueda). Los atajos de la interfaz dependen de que el foco este en la barra.
+- Preferencias, marcadores, historial, descargas y excepciones se guardan en
+  %LOCALAPPDATA%\Fortune.
+
+OPTIMIZACION Y LIMITACIONES
+- Se comparte un unico WebContext/perfil entre la interfaz y las pestanas.
+- El limite de vistas vivas es 2; las pestanas inactivas se ocultan y suspenden.
+- Al superar el limite, las vistas menos usadas se descargan y se recrean al volver
+  a ellas. Esto reduce renderizadores activos, pero puede hacer que una pestana tenga
+  que recargar y pierda el estado temporal de la pagina.
+- El fondo y las preferencias se guardan en %LOCALAPPDATA%\Fortune; solo se carga
+  como imagen de fondo en la página local de nueva pestaña. No agrega procesos en segundo plano.
+- El icono personalizado cambia el icono de ventana y barra de tareas durante la ejecución.
+  El icono incrustado en el archivo EXE (visible en el Explorador antes de abrirlo) se mantiene
+  como recurso de compilación y solo cambia al recompilar con otro recurso .ico.
+- El gestor de descargas no crea un proceso residente; usa los eventos de descarga
+  de Wry/WebView2, conserva solo las referencias COM de descargas activas y mantiene
+  un historial local acotado.
+- El seguimiento de progreso detallado depende del soporte de la interfaz COM de
+  descarga de WebView2. El inicio y final de descarga se registran mediante Wry.
+- Se mantiene una sola ventana principal con pestañas. Los popups solicitados por
+  paginas se convierten en pestañas; no se crean ventanas nativas adicionales para
+  evitar instancias extra del runtime y duplicacion de memoria.
+- Fortune Browser sigue utilizando WebView2 (Chromium). Estas modificaciones no lo
+  convierten en NetSurf ni garantizan una cifra concreta de RAM.
+- La suspension de pestañas puede pausar audio, temporizadores y actividad web en
+  segundo plano; al volver a ellas se reanudan.
+- Las listas son locales; esta version no incorpora todavia un actualizador automatico.
+
+OBTENER EL EXE SIN INSTALAR RUST EN TU PC (GITHUB ACTIONS)
+1. Sube toda la carpeta FortuneBrowser a un repositorio de GitHub.
+2. En el repositorio, abre la pestaña Actions y habilita los workflows si GitHub lo solicita.
+3. Selecciona "Build Fortune Browser for Windows" y pulsa "Run workflow".
+4. Cuando termine correctamente, abre la ejecucion y descarga el artefacto
+   "FortuneBrowser-Windows-x64". Dentro encontraras FortuneBrowser.exe,
+   WebView2Loader.dll, las listas y este archivo LEEME.txt.
+5. Descomprime todo en una misma carpeta y ejecuta FortuneBrowser.exe.
+
+El workflow usa un runner Windows de GitHub para compilar el codigo con Rust/MSVC.
+No convierte un EXE antiguo: compila el codigo de esta version. Requiere una cuenta
+y un repositorio de GitHub; no se ejecuta hasta que se inicia el workflow.
+
+COMPILACION EN WINDOWS
+1. Instala Rust stable desde https://rustup.rs/.
+2. Instala las herramientas de compilacion C++ de Visual Studio (MSVC) y Windows SDK.
+3. Descomprime el paquete completo.
+4. Ejecuta build-release.bat desde la carpeta raiz.
+5. El script compila con cargo build --release --locked y copia el ejecutable nuevo
+   como FortuneBrowser.exe en la carpeta raiz.
+6. Mantiene WebView2Loader.dll y la carpeta lists junto al ejecutable.
+
+Tambien puedes abrir PowerShell dentro de la carpeta codigo y ejecutar:
+   cargo build --release --locked
+
+REQUISITOS DE EJECUCION
+- Windows 10/11 de 64 bits.
+- Microsoft Edge WebView2 Runtime instalado.
+- WebView2Loader.dll junto al ejecutable.
+- Carpeta lists con easylist.txt y easyprivacy.txt.
+
+VALIDACION
+- El HTML fue validado estructuralmente y el JavaScript paso la comprobacion de sintaxis.
+- No se pudo compilar ni ejecutar este paquete en este entorno porque no hay
+  toolchain de Rust/Windows disponible. Debe validarse con cargo build y pruebas
+  reales en Windows antes de distribuirlo.
+
+0.4.1: las pestanas ya no se destruyen; las que tienen audio no se suspenden; indicador de carga; icono incrustado (build.rs); salto de anuncios en YouTube. Sin probar en Windows.
+
+0.5.0: panel WhatsApp (WASM, solo texto). Requiere la carpeta wa junto al exe. Sin probar contra WhatsApp real ni en Windows.
+
+0.6.0: WhatsApp en panel lateral, icono, lista de chats, historial local, marcas de lectura. Sin adjuntos.
+
+0.7.0: WhatsApp con fotos, videos, audios, documentos (max. 16 MB), grabacion de audio, marcar como leido y avisos. Sin probar contra WhatsApp real.
+
+0.8.0: nombres de contactos y grupos, fotos de perfil, imagenes automaticas, estados (recibir), conexion en segundo plano.
+
+0.8.1: lista con chats, grupos y contactos; boton para volver a vincular; el movil sigue recibiendo avisos.
+
+0.8.2 (correcciones de WhatsApp y UI)
+- Se adapta la integración al contrato de callbacks por lotes de
+  @oxidezap/whatsapp-rust-bridge 0.28.3: mensajes e historial se reciben y decodifican
+  mediante onMessageBatch y onHistorySyncBatch, en lugar de depender solo del callback
+  genérico de eventos.
+- Se procesa la asociación entre PN JID y LID, nombres sincronizados e información
+  de contactos incluida en la sincronización del historial.
+- Se corrige la visibilidad y distribución del pie de conversación: el compositor
+  queda anclado al borde inferior y el historial dispone de desplazamiento propio.
+- Se actualiza el diseño del panel lateral y los estados vacíos/conectados, con
+  transiciones discretas y respeto a prefers-reduced-motion.
+- Se sustituye la barra global de carga que parecía quedarse a mitad por una línea
+  fina de actividad indeterminada; no representa un porcentaje de carga.
+- Se agregan pruebas unitarias locales para el decodificador de lotes de mensajes.
+
+ACTUALIZAR Y COMPILAR ESTA VERSION
+1. Los archivos fuente de WhatsApp están en codigo/web/wa.js y el bundle que carga el
+   navegador está en wa/wa.js. El WASM está en wa/wa.wasm.
+2. Si modificas codigo/web/wa.js, abre una terminal en codigo/web y ejecuta:
+      npm install
+      npm test
+      npm run build
+   Esto regenera wa/wa.js. No sustituyas wa/wa.wasm por un artefacto de otra versión
+   del bridge.
+3. Para compilar el ejecutable con el HTML/CSS actualizado, ejecuta build-release.bat
+   desde la carpeta raíz en Windows con Rust stable, MSVC y Windows SDK instalados.
+   El HTML de la interfaz se incorpora al EXE durante la compilación.
+4. También puedes usar el workflow "Build Fortune Browser for Windows" de GitHub
+   Actions para compilar en un runner Windows.
+
+VALIDACION DE 0.8.2
+- Pasaron las pruebas locales del decodificador de lotes de mensajes (3 casos).
+- Pasaron las comprobaciones de sintaxis JavaScript del fuente y del bundle.
+- No se pudo compilar el EXE ni probar una sesión real de WhatsApp en este entorno.
+  La carpeta incluye el EXE original 0.8.1; para aplicar también los cambios HTML/CSS
+  integrados, hay que compilar el ejecutable desde este código fuente.

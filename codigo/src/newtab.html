@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nueva pestaña - Fortune Browser</title>
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{display:grid;place-items:center;overflow:hidden;background:#17151c;color:#fff;background-size:cover;background-position:center;background-repeat:no-repeat}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,15,.34),rgba(8,10,15,.60));pointer-events:none}
+.content{position:relative;width:min(680px,calc(100% - 36px));text-align:center;padding:24px 0}
+.brand{font-size:13px;font-weight:700;letter-spacing:.30em;text-transform:uppercase;color:#f4dfc0;margin-bottom:26px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.brand-mark{display:block;font-size:44px;line-height:1;margin-bottom:12px;color:#d9aa67}
+h1{font-size:clamp(28px,5vw,46px);font-weight:550;letter-spacing:.015em;margin:0 0 11px;text-shadow:0 3px 22px rgba(0,0,0,.55)}
+.subtitle{font-size:14px;color:rgba(255,255,255,.82);margin-bottom:28px}
+form{display:flex;gap:8px;padding:7px;background:#171922;border:1px solid rgba(255,255,255,.18);border-radius:13px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+input{flex:1;min-width:0;height:47px;border:0;background:transparent;color:#fff;padding:0 13px;font-size:15px;outline:none}
+input::placeholder{color:#b9bdc7}
+button{border:0;border-radius:9px;padding:0 19px;background:#a83250;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{background:#bd3b5d}
+.provider{margin-top:13px;color:rgba(255,255,255,.7);font-size:11px}
+@media(max-width:520px){form{gap:4px;padding:5px}input{font-size:13px}button{padding:0 11px}}
+</style>
+</head>
+<body>
+<div class="shade"></div>
+<main class="content">
+  <div class="brand"><span class="brand-mark">♠</span>Fortune Browser</div>
+  <h1>¿A dónde vamos?</h1>
+  <div class="subtitle">Una experiencia de navegación ligera, a tu manera.</div>
+  <form id="searchForm">
+    <input id="query" type="search" placeholder="Buscar en Internet o escribir una dirección" autocomplete="off" autofocus>
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="provider" id="providerLabel"></div>
+</main>
+<script>
+const CONFIG = __FORTUNE_CONFIG__;
+const wallpaper = CONFIG.wallpaper || '';
+if (wallpaper) {
+  document.body.style.backgroundImage = 'linear-gradient(180deg,rgba(8,10,15,.28),rgba(8,10,15,.62)),url("' + wallpaper + '")';
+} else {
+  document.body.style.backgroundImage = 'radial-gradient(ellipse at 50% 35%,#4a2638 0%,#24202a 48%,#12151c 100%)';
+}
+const providers = {
+  google: ['Google','https://www.google.com/search?q='],
+  bing: ['Bing','https://www.bing.com/search?q='],
+  duckduckgo: ['DuckDuckGo','https://duckduckgo.com/?q='],
+  startpage: ['Startpage','https://www.startpage.com/sp/search?query='],
+  ecosia: ['Ecosia','https://www.ecosia.org/search?q='],
+  brave: ['Brave Search','https://search.brave.com/search?q=']
+};
+const engine = providers[CONFIG.search] || providers.google;
+document.getElementById('providerLabel').textContent = 'Búsqueda con ' + engine[0];
+document.getElementById('searchForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const query = document.getElementById('query').value.trim();
+  if (!query) return;
+  if (/^https?:\/\//i.test(query)) { location.href = query; return; }
+  if (!/\s/.test(query) && (query === 'localhost' || query.includes('.') || /^127\.0\.0\.1/.test(query))) {
+    location.href = 'https://' + query;
+    return;
+  }
+  location.href = engine[1] + encodeURIComponent(query);
+});
+</script>
+</body>
+</html>
